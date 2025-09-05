@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Boutique d'eBooks – Paiement via WhatsApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b0f19;
+      --card: #121829;
+      --muted: #a0abc0;
+      --text: #e6ecff;
+      --primary: #6c5ce7; /* violet */
+      --primary-2: #7c6cf0;
+      --accent: #10b981; /* green */
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background: radial-gradient(1200px 800px at 80% -20%, rgba(124,108,240,.15), transparent 60%),
+      radial-gradient(1000px 700px at -10% 20%, rgba(61,134,255,.12), transparent 50%), var(--bg);
+      color:var(--text); font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      line-height:1.55;
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:24px}
+    header{
+      position:sticky; top:0; z-index:20; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(11,15,25,.75), rgba(11,15,25,.35));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:40px; height:40px; border-radius:12px; background:linear-gradient(135deg, var(--primary), #43a1ff); display:grid; place-items:center; box-shadow: var(--shadow)}
+    .logo svg{width:24px;height:24px}
+    .brand h1{font-size:18px; margin:0; font-weight:600; letter-spacing:.2px}.searchbar{display:flex; gap:10px; width:100%; max-width:640px}
+.input, select{flex:1; padding:12px 14px; border-radius:12px; background:#0e1424; color:var(--text); border:1px solid rgba(255,255,255,.08)}
+.input:focus, select:focus{outline:2px solid rgba(108,92,231,.5)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:12px 16px; border-radius:12px; border:none; cursor:pointer; font-weight:600}
+.btn.primary{background:linear-gradient(135deg, var(--primary), var(--primary-2)); color:white; box-shadow: var(--shadow)}
+.btn.ghost{background:transparent; border:1px solid rgba(255,255,255,.12); color:var(--text)}
+.btn.full{width:100%}
+
+.hero{padding:28px 24px 8px}
+.hero h2{font-size:26px; margin:8px 0 6px}
+.hero p{margin:0; color:var(--muted)}
+
+.grid{display:grid; grid-template-columns:repeat(12,1fr); gap:18px}
+.card{grid-column: span 12; background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius: var(--radius); overflow:hidden; box-shadow: var(--shadow); display:flex; flex-direction:column}
+.thumb{position:relative; aspect-ratio: 16/10; background:#0e1424; overflow:hidden}
+.thumb img{width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.03)}
+.badge{position:absolute; top:12px; left:12px; background:rgba(16,185,129,.16); color:#a7f3d0; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid rgba(16,185,129,.45)}
+.content{padding:16px}
+.title{font-size:16px; margin:0 0 6px}
+.desc{color:var(--muted); font-size:14px; margin:0 0 12px; min-height:42px}
+.meta{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.price{font-weight:700; font-size:18px}
+
+@media(min-width:640px){ .card{grid-column: span 6} }
+@media(min-width:980px){ .card{grid-column: span 4} }
+
+.toolbar{display:flex; gap:10px; align-items:center}
+.filters{display:flex; gap:10px}
+
+.floating-cart{position:fixed; right:24px; bottom:24px; z-index:30}
+.cart-btn{position:relative}
+.badge-dot{position:absolute; top:-6px; right:-6px; background:#ef4444; color:white; border-radius:999px; min-width:22px; height:22px; display:grid; place-items:center; font-size:12px; font-weight:700; box-shadow: var(--shadow)}
+
+/* Cart Drawer */
+.drawer{position:fixed; right:0; top:0; bottom:0; width:380px; max-width:100vw; transform:translateX(100%); transition:.35s ease; background:var(--card); border-left:1px solid rgba(255,255,255,.08); z-index:50; display:flex; flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer header{padding:18px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,.08); background:transparent; position:static}
+.drawer .items{padding:12px 16px; overflow:auto; flex:1; display:flex; flex-direction:column; gap:12px}
+.cart-item{display:grid; grid-template-columns:64px 1fr auto; gap:12px; background:#0e1424; border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:10px}
+.cart-item img{width:64px; height:64px; object-fit:cover; border-radius:10px}
+.cart-item h4{margin:0 0 4px; font-size:14px}
+.qty{display:flex; align-items:center; gap:8px}
+.qty button{width:28px; height:28px; border-radius:8px; border:1px solid rgba(255,255,255,.12); background:transparent; color:var(--text); font-weight:700}
+.cart-footer{padding:16px; border-top:1px solid rgba(255,255,255,.08); background:linear-gradient(180deg, rgba(255,255,255,.02), transparent)}
+.summary{display:grid; grid-template-columns:1fr auto; row-gap:6px; font-size:14px; color:var(--muted)}
+.summary .total{color:var(--text); font-weight:700; font-size:16px}
+
+/* Modal */
+.backdrop{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:40}
+.backdrop.show{display:flex}
+.modal{width:min(720px, 92vw); background:var(--card); border:1px solid rgba(255,255,255,.08); border-radius:20px; overflow:hidden; box-shadow: var(--shadow)}
+.modal header{padding:14px 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.08)}
+.modal .body{padding:16px; display:grid; gap:16px}
+.field{display:flex; flex-direction:column; gap:6px}
+.field input, .field textarea{background:#0e1424; border:1px solid rgba(255,255,255,.12); color:var(--text); border-radius:12px; padding:12px}
+.field textarea{min-height:90px; resize:vertical}
+
+.empty{padding:24px; text-align:center; color:var(--muted)}
+.pill{padding:4px 10px; font-size:12px; border-radius:999px; border:1px solid rgba(255,255,255,.12); color:var(--muted)}
+footer{padding:32px 24px; text-align:center; color:var(--muted)}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav container">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4 7a3 3 0 0 1 3-3h5l2 2h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7Z" stroke="white" opacity=".9" stroke-width="1.5"/>
+            <path d="M7 8h10M7 12h10M7 16h6" stroke="white" opacity=".9" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>Ebooks Store</h1>
+      </div>
+      <div class="toolbar">
+        <div class="searchbar">
+          <input id="search" class="input" placeholder="Rechercher un ebook (titre, auteur, mot-clé)" />
+          <select id="category">
+            <option value="all">Toutes catégories</option>
+          </select>
+        </div>
+        <button class="btn ghost" id="openCart" title="Voir le panier">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 12.39a2 2 0 0 0 2 1.61h7.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+          <span>Panier</span>
+        </button>
+      </div>
+    </div>
+    <div class="hero container">
+      <h2>Bibliothèque numérique pour développeurs 👨‍💻</h2>
+      <p>Apprenez la programmation avec des ebooks illustrés, ajoutez-les au panier et payez facilement via WhatsApp. L'envoi se fait après paiement.</p>
+    </div>
+  </header>  <main class="container">
+    <div id="products" class="grid"></div>
+  </main>  <div class="floating-cart">
+    <button class="btn primary cart-btn" id="fabCart">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 12.39a2 2 0 0 0 2 1.61h7.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      <span>Panier</span>
+      <span class="badge-dot" id="cartCount">0</span>
+    </button>
+  </div>  <!-- Drawer Panier -->  <aside class="drawer" id="drawer">
+    <header>
+      <strong>Votre Panier</strong>
+      <button class="btn ghost" id="closeCart">Fermer</button>
+    </header>
+    <div class="items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="summary">
+        <span>Sous-total</span><span id="subtotal">0 FCFA</span>
+        <span>Frais</span><span>0 FCFA</span>
+        <span class="total">Total</span><span class="total" id="total">0 FCFA</span>
+      </div>
+      <div style="height:10px"></div>
+      <button class="btn primary full" id="checkoutBtn">Payer via WhatsApp</button>
+    </div>
+  </aside>  <!-- Modal Checkout -->  <div class="backdrop" id="checkoutModal">
+    <div class="modal">
+      <header>
+        <strong>Finaliser la commande</strong>
+        <button class="btn ghost" id="closeModal">Fermer</button>
+      </header>
+      <div class="body">
+        <div class="field">
+          <label for="customerName">Nom complet</label>
+          <input id="customerName" placeholder="Entrez votre nom" />
+        </div>
+        <div class="field">
+          <label for="contactInfo">Contact (WhatsApp ou Email)</label>
+          <input id="contactInfo" placeholder="Ex: +225 01 70 08 49 95" />
+        </div>
+        <div class="field">
+          <label for="note">Message (optionnel)</label>
+          <textarea id="note" placeholder="Précisions (ex: format EPUB/PDF)"></textarea>
+        </div>
+        <button class="btn primary full" id="payWhatsapp">Confirmer & ouvrir WhatsApp</button>
+        <div class="pill">Vous serez redirigé vers WhatsApp pour payer. Les liens d'eBooks vous seront envoyés après confirmation.</div>
+      </div>
+    </div>
+  </div>  <footer>
+    © <span id="year"></span> Ebooks Store – Tous droits réservés.
+  </footer>  <script>
+    // ------- CONFIG -------
+    const WHATSAPP_NUMBER = '2250170084995'; // format international sans + ni espaces
+    const CURRENCY = 'FCFA';
+
+const products = [
+  {
+    id: 'ebk-1',
+    title: 'Python Moderne: De Zéro à Pro',
+    author: 'El Chicano',
+    price: 6000,
+    category: 'Programmation',
+    cover: 'https://img.icons8.com/color/452/python.png',
+    desc: 'Apprenez Python pas à pas avec des projets concrets et des bonnes pratiques professionnelles.'
+  },
+  {
+    id: 'ebk-2',
+    title: 'JavaScript Pratique',
+    author: 'El Chicano',
+    price: 5000,
+    category: 'Programmation',
+    cover: 'https://img.icons8.com/color/452/javascript.png',
+    desc: 'Du DOM aux APIs modernes. Des exercices + solutions commentées.'
+  },
+  {
+    id: 'ebk-3',
+    title: 'C++ pour Débutants',
+    author: 'El Chicano',
+    price: 7500,
+    category: 'Programmation',
+    cover: 'https://images.unsplash.com/photo-1581092919535-9e62c88b5a1f?q=80&w=1200&auto=format&fit=crop',
+    desc: 'Découvrez la puissance du C++ avec une méthode claire et progressive.'
+  },
+  {
+    id: 'ebk-4',
+    title: 'Bases de Données SQL',
+    author: 'N. Yao',
+    price: 6500,
+    category: 'Programmation',
+    cover: 'https://images.unsplash.com/photo-1624381852815-3cbf0da4e414?q=80&w=1200&auto=format&fit=crop',
+    desc: 'Concevez, interrogez et optimisez vos bases de données relationnelles avec SQL.'
+  },
+  {
+    id: 'ebk-5',
+    title: 'Cybersécurité pour Débutants',
+    author: 'El Chicano',
+    price: 8000,
+    category: 'Sécurité Informatique',
+    cover: 'https://images.unsplash.com/photo-1605902711622-cfb43c4437b5?q=80&w=1200&auto=format&fit=crop',
+    desc: 'Protégez vos données et apprenez les fondamentaux de la cybersécurité au quotidien.'
+  },
+  {
+    id: 'ebk-6',
+    title: 'HTML & CSS: Le Guide Complet',
+    author: 'El Chicano',
+    price: 5500,
+    category: 'Programmation Web',
+    cover: 'https://images.unsplash.com/photo-1523473827532-2a64d0a3f0f3?q=80&w=1200&auto=format&fit=crop',
+    desc: 'Apprenez à créer des sites modernes avec HTML5 et CSS3, pas à pas.'
+  },
+  {
+    id: 'ebk-7',
+    title: 'React.js pour Débutants',
+    author: 'El Chicano',
+    price: 9000,
+    category: 'Programmation Web',
+    cover: 'https://images.unsplash.com/photo-1505685296765-3a2736de412f?q=80&w=1200&auto=format&fit=crop',
+    desc: 'Construisez des applications modernes et dynamiques avec React.js et ses hooks.'
+  },
+  {
+    id: 'ebk-8',
+    title: 'PHP & MySQL: Création de Sites Dynamiques',
+    author: 'El Chicano',
+    price: 7000,
+    category: 'Programmation Web',
+    cover: 'https://images.unsplash.com/photo-1581090700227-4c4f50b1d3f8?q=80&w=1200&auto=format&fit=crop',
+    desc: 'Un guide pratique pour apprendre PHP et MySQL et développer vos propres applications web.'
+  },
+  {
+    id: 'ebk-9',
+    title: 'Docker & Kubernetes',
+    author: 'El Chicano',
+    price: 9500,
+    category: 'DevOps',
+    cover: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop',
+    desc: 'Mettez en place des environnements de développement et déploiement modernes.'
+  },
+  {
+    id: 'ebk-10',
+    title: 'Développement Mobile avec Flutter',
+    author: 'El Chicano',
+    price: 10000,
+    category: 'Mobile',
+    cover: 'https://images.unsplash.com/photo-1531497865144-0464ef8fb9c9?q=80&w=1200&auto=format&fit=crop',
+    desc: 'Créez des applications mobiles performantes pour Android et iOS avec Flutter et Dart.'
+  }
+];
+
+    // ------- UTIL -------
+    const fmt = (n) => new Intl.NumberFormat('fr-FR').format(n) + ' ' + CURRENCY;
+
+    // ------- STATE -------
+    let state = {
+      query: '',
+      category: 'all',
+      cart: JSON.parse(localStorage.getItem('cart')||'[]'),
+    };
+
+    const el = (sel) => document.querySelector(sel);
+    const els = (sel) => Array.from(document.querySelectorAll(sel));
+
+    // ------- RENDER PRODUCTS -------
+    function categories(){
+      const cats = ['all', ...new Set(products.map(p=>p.category))];
+      const select = el('#category');
+      select.innerHTML = cats.map(c=>`<option value="${c}">${c === 'all' ? 'Toutes catégories' : c}</option>`).join('');
+    }
+
+    function productCard(p){
+      return `
+        <article class="card" data-id="${p.id}">
+          <div class="thumb">
+            <img src="${p.cover}" alt="${p.title}" loading="lazy" />
+            <span class="badge">${p.category}</span>
+          </div>
+          <div class="content">
+            <h3 class="title">${p.title}</h3>
+            <p class="desc">${p.desc}</p>
+            <div class="meta">
+              <span class="price">${fmt(p.price)}</span>
+              <button class="btn primary" onclick="addToCart('${p.id}')">Ajouter</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderProducts(){
+      const wrap = el('#products');
+      const q = state.query.toLowerCase();
+      const list = products.filter(p => (state.category==='all' || p.category===state.category) && (
+        p.title.toLowerCase().includes(q) || p.author.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q)
+      ));
+      wrap.innerHTML = list.length ? list.map(productCard).join('') : `<div class="empty">Aucun résultat. Essayez un autre mot-clé.</div>`;
+    }
+
+    // ------- CART -------
+    function saveCart(){ localStorage.setItem('cart', JSON.stringify(state.cart)); updateBadge(); }
+    function updateBadge(){ el('#cartCount').textContent = state.cart.reduce((a,i)=>a+i.qty,0); }
+
+    function addToCart(id){
+      const p = products.find(x=>x.id===id); if(!p) return;
+      const found = state.cart.find(i=>i.id===id);
+      if(found) found.qty += 1; else state.cart.push({id:p.id, title:p.title, price:p.price, cover:p.cover, qty:1});
+      saveCart();
+      openCart();
+      renderCart();
+    }
+    function inc(id){ const it = state.cart.find(i=>i.id===id); if(it){ it.qty++; saveCart(); renderCart(); } }
+    function dec(id){ const it = state.cart.find(i=>i.id===id); if(it){ it.qty--; if(it.qty<=0){ state.cart = state.cart.filter(i=>i.id!==id);} saveCart(); renderCart(); } }
+    function removeItem(id){ state.cart = state.cart.filter(i=>i.id!==id); saveCart(); renderCart(); }
+
+    function renderCart(){
+      const wrap = el('#cartItems');
+      if(state.cart.length===0){
+        wrap.innerHTML = `<div class='empty'>Votre panier est vide. Parcourez la boutique pour ajouter des ebooks.</div>`;
+      } else {
+        wrap.innerHTML = state.cart.map(i=>`
+          <div class="cart-item">
+            <img src="${i.cover}" alt="${i.title}" />
+            <div>
+              <h4>${i.title}</h4>
+              <div class="pill">${fmt(i.price)}</div>
+              <div class="qty" style="margin-top:8px">
+                <button onclick="dec('${i.id}')">−</button>
+                <span>${i.qty}</span>
+                <button onclick="inc('${i.id}')">+</button>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:end; gap:8px">
+              <strong>${fmt(i.price * i.qty)}</strong>
+              <button class="btn ghost" onclick="removeItem('${i.id}')">Retirer</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      const sub = state.cart.reduce((a,i)=>a + i.price * i.qty, 0);
+      el('#subtotal').textContent = fmt(sub);
+      el('#total').textContent = fmt(sub);
+    }
+
+    function openCart(){ el('#drawer').classList.add('open'); }
+    function closeCart(){ el('#drawer').classList.remove('open'); }
+
+    // ------- CHECKOUT / WHATSAPP -------
+    function makeOrderText(name, contact, note){
+      const date = new Date().toLocaleString('fr-FR');
+      const lines = state.cart.map(i=>`• ${i.title} × ${i.qty} — ${fmt(i.price*i.qty)}`).join('\n');
+      const total = state.cart.reduce((a,i)=>a + i.price * i.qty, 0);
+      return `Nouvelle commande d'eBooks%0A%0AClient: ${encodeURIComponent(name||'-')}%0AContact: ${encodeURIComponent(contact||'-')}%0ADate: ${encodeURIComponent(date)}%0A%0AArticles:%0A${encodeURIComponent(lines)}%0A%0ATotal: ${encodeURIComponent(fmt(total))}%0A%0ANote: ${encodeURIComponent(note||'-')}%0A%0AEnvoyez les instructions de paiement, s'il vous plaît.`;
+    }
+
+    function goWhatsApp(){
+      const name = el('#customerName').value.trim();
+      const contact = el('#contactInfo').value.trim();
+      const note = el('#note').value.trim();
+      if(state.cart.length===0){ alert('Votre panier est vide.'); return; }
+      const text = makeOrderText(name, contact, note);
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+      window.open(url, '_blank');
+    }
+
+    // ------- EVENTS -------
+    el('#search').addEventListener('input', (e)=>{ state.query = e.target.value; renderProducts(); });
+    el('#category').addEventListener('change', (e)=>{ state.category = e.target.value; renderProducts(); });
+
+    el('#openCart').addEventListener('click', openCart);
+    el('#fabCart').addEventListener('click', openCart);
+    el('#closeCart').addEventListener('click', closeCart);
+    el('#checkoutBtn').addEventListener('click', () => {
+  if(state.cart.length === 0){
+    alert('Votre panier est vide.');
+    return;
+  }
+  el('#checkoutModal').classList.add('show');
+});
+
+el('#closeModal').addEventListener('click', () => el('#checkoutModal').classList.remove('show'));
+el('#payWhatsapp').addEventListener('click', goWhatsApp);
+categories();       
+renderProducts();   
+updateBadge();      
+renderCart();     
+</script>
+</body>
+</html>
